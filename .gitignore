@@ -1,32 +1,41 @@
-﻿# Compiled output
+﻿# Compiled class files & build directories
 target/
-out/
+Project/target/
+build/
 bin/
+obj/
+dist/
+out/
 
-# Uploads
-uploads/
+# Environment files with live secrets
+.env
+Project/.env
+*.local.env
 
-# IntelliJ IDEA
+# Media Uploads (Preserve directory structure, ignore user uploads)
+uploads/*
+!uploads/.gitkeep
+Project/uploads/*
+!Project/uploads/.gitkeep
+
+# IDE and Editor Files
 .idea/
 *.iml
 *.iws
-
-# Eclipse
-.classpath
 .project
+.classpath
 .settings/
-
-# VS Code
 .vscode/
 
-# Local portable JDK
+# Local portable toolchains
 .jdk/
 
-# Embedded H2 Database
-tak_limited_db*
+# Embedded DB artifacts
 *.mv.db
 *.trace.db
+propsphere_db*
 
-# OS files
+# OS specific files
 .DS_Store
 Thumbs.db
+desktop.ini

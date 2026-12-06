@@ -1,219 +1,149 @@
-﻿# 🏢 TAK Limited - Tenant & Flat Management Web Application
+﻿# 🌐 PropSphere - Global PropTech & Property SaaS Platform
 
 [![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Security](https://img.shields.io/badge/Spring_Security-7.2-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
 [![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?style=for-the-badge&logo=thymeleaf&logoColor=white)](https://www.thymeleaf.org/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Maven](https://img.shields.io/badge/Maven-3.9-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://maven.apache.org/)
-
-**TAK Limited** is a modern, full-stack web application designed to streamline property rental management, flat listings, tenant search, and relocation services. Built with **Spring Boot 3**, **Spring Data JPA (Hibernate)**, **Thymeleaf**, and **MySQL**.
+[![MySQL](https://img.shields.io/badge/MySQL-8.4_LTS-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
 ---
 
-## 🌟 Key Features
+## 📖 Product Overview
 
-### 👤 Role-Based Authentication & Session Management
-- **Dual Role System**: Dedicated workflows for **Property Owners** and **Tenants**.
-- **Secure Registration & Login**: Phone number validation (+8801XXXXXXXXX) and session tracking.
-- **Smart Redirects**: Automatic dashboard routing based on user role.
+**PropSphere** is an enterprise-grade B2B Property Management & Real Estate Marketplace SaaS platform designed for property management firms, rental agencies, real estate brokers, and proptech entrepreneurs worldwide.
 
-### 🏡 Property Owner Portal
-- **Dashboard**: View all registered properties and current listing statuses (Available / Rented).
-- **Listing Creation**: Add new apartments with detailed specifications:
-  - Location / Area
-  - Monthly Rent
-  - Square Footage (Size)
-  - Bedroom & Washroom count
-- **Multi-Photo Upload**: High-resolution image upload support with automatic local storage and WebMvc static resource serving.
-- **Financial Calculation**: Instant 5% owner listing fee calculation.
+The software connects **Property Owners (Landlords)**, **Tenants**, and **Moving & Relocation Fleets** into a single cohesive platform with built-in digital lease contracts, maintenance issue tracking, multi-currency conversions, and an integrated relocation logistics revenue engine.
 
-### 🔍 Tenant Search & Discovery
-- **Dynamic Property Search**: Filter available flats simultaneously by:
-  - Target Location
-  - Maximum Budget (Rent limit)
-  - Minimum Size requirement
-- **Advance Estimation**: Automatic calculation of standard 2-month security advance based on selected rent.
-- **Photo Galleries**: High-resolution image carousel/preview for each listed flat.
-
-### 🚚 Integrated Transport & Relocation Estimator
-- **Fare Calculator**: Instant moving service cost calculation based on:
-  - Truck Capacity: **Small**, **Medium**, or **Large**
-  - Manpower / Helper count (custom labor cost calculation)
-- **Hassle-Free Booking**: Dedicated relocation planning page for moving tenants.
-
-### ⚡ Developer & User Experience
-- **Auto-Launch on Startup**: Opens `http://localhost:8081/login` in your default browser automatically as soon as Spring Boot is ready.
-- **Pre-Configured IDE Settings**: Ready-to-run configuration for IntelliJ IDEA with zero manual configuration.
-- **Zero-Install Maven Wrapper**: Ships with `mvnw` and `mvnw.cmd` so you don't need Maven pre-installed.
+### Who It Is For
+- **Real Estate Agencies & Brokerages** looking to launch their own branded online rental marketplace.
+- **PropTech Entrepreneurs & SaaS Startups** seeking a turnkey, scalable software-as-a-service to sell subscriptions or collect commissions in any country.
+- **Property Management Companies** managing multi-unit portfolios, tenant leases, and maintenance workflows across multiple cities or countries.
 
 ---
 
-## 🛠️ Technology Stack
+## ✨ Core Feature Highlights
 
-| Layer | Technology |
-|---|---|
-| **Backend Framework** | Spring Boot 3.4.3 |
-| **Web MVC & Security** | Spring Web MVC, HTTP Session Management |
-| **Persistence / ORM** | Spring Data JPA, Hibernate Core 6.6 |
-| **Database** | MySQL Server 8.0+ |
-| **Template Engine** | Thymeleaf 3.1 |
-| **Frontend Styling** | HTML5, CSS3, Modern Responsive Layouts |
-| **Build & Dependency Tool** | Apache Maven 3.9 (Maven Wrapper included) |
+### 🛡️ 1. Multi-Role Authentication & Security
+- **Strict Role-Based Access Control (RBAC)** powered by **Spring Security 7**.
+- Roles: `SuperAdmin`, `Property Owner (Landlord)`, and `Tenant`.
+- Mutating endpoints protected with role-specific authorization rules.
+- Password encryption using industry-standard **BCrypt**.
+- International phone validation with Google's `libphonenumber` library supporting E.164 formats worldwide.
 
----
+### 👑 2. SuperAdmin Governance & White-Label Monetization
+- **Global Financial Dashboard**: Track gross rental volume, platform commission revenue, and moving logistics earnings in real time.
+- **1-Click Country Presets**: Instantly localize the platform for any country (United States, United Kingdom, UAE, Canada, Australia, Germany, Saudi Arabia, Singapore, India, Bangladesh, etc.).
+- **Dynamic Currency & Area System**: Automatic formatting for `USD ($)`, `GBP (£)`, `EUR (€)`, `AED (AED)`, `CAD (CA$)`, and area units (`sqft` or `sqm`).
+- **Listing Moderation Queue**: Review, approve, or reject landlord property listings with customizable rejection reasons.
+- **Regional Locations Manager**: Add, activate, or disable supported metropolitan cities and regions.
+- **White-Label Customizer**: Update agency name, brand identity, support contact, and commission rates on the fly without restarting the server.
 
-## 📋 Prerequisites
+### 🏡 3. Property Owner & Landlord Portal
+- **Listing Management**: Add, update, toggle availability (`Available` vs `Rented`), or delete properties.
+- **High-Resolution Photo Gallery**: Multi-image upload with local or containerized volume persistence.
+- **Maintenance Ticketing Hub**: Receive tenant maintenance requests, review issue priorities (`LOW`, `MEDIUM`, `HIGH`, `EMERGENCY`), and update progress status.
+- **Financial Analytics**: View projected monthly rent collections and agency fee breakdowns.
 
-Before running the application, make sure you have:
-1. **Java Development Kit (JDK)**: JDK 21 or higher installed (compatible with JDK 21, 23, 25).
-2. **MySQL Server**: MySQL 8.0+ running locally on port `3306`.
-3. **Database**: A database named `tak_limited` created in MySQL.
+### 🔍 4. Tenant Discovery & Digital Leases
+- **Advanced Property Search**: Instant filtering by city location, maximum rent budget, and minimum square footage.
+- **Advance & Deposit Estimator**: Automatic calculation of required security deposit (e.g. 2-month rent reserve).
+- **Legally Binding Digital Leases**: Preview and execute digital lease agreements with start dates, end dates, terms, and auto-reservation of properties.
+- **Maintenance Reporting**: Submit repair tickets with priority ratings directly to landlords and property managers.
 
----
-
-## ⚙️ Database Setup
-
-1. Open your MySQL client (MySQL Workbench, Command Line, or phpMyAdmin).
-2. Create the database:
-   ```sql
-   CREATE DATABASE tak_limited;
-   ```
-3. *(Optional)* Import the provided [`schema.sql`](schema.sql) if you wish to pre-populate tables:
-   ```bash
-   mysql -u root -p tak_limited < schema.sql
-   ```
-   > **Note**: Hibernate is configured with `spring.jpa.hibernate.ddl-auto=update`, so tables will also be created automatically upon first run.
-
-4. Verify your credentials in `src/main/resources/application.properties`:
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/tak_limited?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-   spring.datasource.username=root
-   spring.datasource.password=YOUR_MYSQL_PASSWORD
-   ```
+### 🚚 5. Relocation Moving & Fleet Logistics Engine
+- **In-House Moving Dispatch**: Complete commercial transport booking module creating a secondary revenue stream for the agency.
+- **Instant Moving Fare Calculator**: Pricing algorithm based on truck capacity (**Small Pickup**, **Medium Truck**, **Large Covered Van**), helpers count, and transit distance.
+- **Booking Management**: Customers receive a unique tracking reference; SuperAdmins dispatch moving fleet partners and update live delivery statuses.
 
 ---
 
-## 🚀 How to Run
+## 🔑 Initial Admin & Demo Accounts
 
-### Option 1: IntelliJ IDEA (1-Click Run ▶️)
-1. Open IntelliJ IDEA.
-2. Select **Open** and choose the `tak-web` folder.
-3. Wait for IntelliJ to sync dependencies via Maven.
-4. In the top-right toolbar, select **`TakWebApplication`** from the run configurations dropdown.
-5. Click the green **Play (▶️)** button or press `Shift + F10`.
-6. Once the server starts, **your default web browser will automatically open** to `http://localhost:8081/login`!
+* **SuperAdmin Bootstrap**: Initialized on startup via `DEFAULT_ADMIN_USERNAME` and `DEFAULT_ADMIN_PASSWORD` in `.env` (`AdminBootstrapConfig` aborts startup in `prod` if unset or weak, and `/change-password` enforces password rotation on first login).
+* **Optional Demo Dataset** ([`database/seed.sql`](database/seed.sql) — *staging/dev only*): Includes sample Owner (`john_landlord`) and Tenant (`alex_renter`) records. **Remove or rotate all demo accounts prior to production go-live.**
 
 ---
 
-### Option 2: Terminal / Command Prompt (Using Maven Wrapper)
-You do **not** need Maven installed on your machine. Run the wrapper from the project root:
+## 🏗️ Technology Architecture
 
-- **Windows (PowerShell / Command Prompt):**
-  ```powershell
-  .\mvnw.cmd spring-boot:run
-  ```
-
-- **Linux / macOS:**
-  ```bash
-  chmod +x mvnw
-  ./mvnw spring-boot:run
-  ```
-
-Once running, access the web app at:
-👉 **[http://localhost:8081/login](http://localhost:8081/login)**
-
----
-
-## 🗺️ Application Routes & Endpoints
-
-| Endpoint | Method | Role | Description |
-|---|---|---|---|
-| `/` | `GET` | Public | Redirects to login page |
-| `/login` | `GET` | Public | Displays login view |
-| `/login` | `POST` | Public | Authenticates user (Owner/Tenant) and establishes session |
-| `/signup` | `GET` | Public | Displays registration view |
-| `/signup` | `POST` | Public | Creates new user account |
-| `/logout` | `GET` | Authenticated | Clears user session and redirects to login |
-| `/owner/dashboard` | `GET` | Owner | Displays owner's registered flats and listing form |
-| `/owner/add-flat` | `POST` | Owner | Handles new flat submission and photo upload |
-| `/tenant/search` | `GET` | Tenant | Search and filter form for available flats |
-| `/tenant/results` | `GET` | Tenant | Filtered flat results and advance calculations |
-| `/transport` | `GET` | Tenant / All | Relocation service calculation form |
-| `/transport/calculate` | `POST` | Tenant / All | Calculates truck and labor moving cost |
-| `/uploads/{fileName}` | `GET` | Public | Serves uploaded flat photos |
-
----
-
-## 📂 Project Architecture
-
-```text
-tak-web/
-├── .mvn/wrapper/                  # Maven wrapper binaries & properties
-├── .idea/runConfigurations/       # Pre-configured IntelliJ IDEA run targets
-├── src/
-│   ├── main/
-│   │   ├── java/com/tak/web/
-│   │   │   ├── TakWebApplication.java    # Application entry point with browser auto-launcher
-│   │   │   ├── config/
-│   │   │   │   └── WebConfig.java        # Static resource handler for uploads
-│   │   │   ├── controller/
-│   │   │   │   ├── AuthController.java   # Login, signup & logout handling
-│   │   │   │   ├── OwnerController.java  # Owner dashboard & flat listings
-│   │   │   │   ├── TenantController.java # Flat searching & results
-│   │   │   │   └── TransportController.java # Transport fee estimation
-│   │   │   ├── model/
-│   │   │   │   ├── Flat.java             # Flat JPA entity
-│   │   │   │   ├── FlatImage.java        # Image association JPA entity
-│   │   │   │   └── User.java             # User account JPA entity
-│   │   │   ├── repository/
-│   │   │   │   ├── FlatRepository.java   # Spring Data JPA custom queries
-│   │   │   │   └── UserRepository.java   # User query methods
-│   │   │   └── service/
-│   │   │       ├── FlatService.java      # Flat management business logic
-│   │   │       ├── TransportService.java # Moving cost calculation logic
-│   │   │       └── UserService.java      # Authentication & validation logic
-│   │   └── resources/
-│   │       ├── application.properties    # Server port, datasource & upload limits
-│   │       └── templates/                # Thymeleaf UI views
-│   │           ├── login.html
-│   │           ├── signup.html
-│   │           ├── owner-dashboard.html
-│   │           ├── tenant-search.html
-│   │           ├── results.html
-│   │           └── transport.html
-├── uploads/                              # Uploaded flat images directory
-├── pom.xml                               # Maven project POM
-├── schema.sql                            # Database schema reference
-├── mvnw / mvnw.cmd                       # Maven wrapper executables
-└── README.md                             # Project documentation
+```
+PropSphere Architecture
+├── Presentation Layer: Thymeleaf 3.1 (Shared Layout Fragments + Bootstrap 5.3.3 SRI CDN) + CSS3
+├── Application Layer: Spring Boot 4.2.0 Web MVC + Spring Security 7.2 (CSRF + Form Login)
+├── Persistence Layer: Spring Data JPA + Hibernate Core 7.4 + Flyway 12 Migrations
+├── Database: MySQL 8.4 LTS / MariaDB 10.5+ (InnoDB, UTF-8 MB4)
+└── Deployment: Multi-stage Docker (Temurin 21.0.13) + Docker Compose + VPS systemd
 ```
 
 ---
 
-## 🔧 Configuration Reference (`application.properties`)
+## 🚀 Quick Start Guide
 
-Key properties configured in `src/main/resources/application.properties`:
+### Option A: 1-Command Docker Deployment (Recommended)
+```bash
+# 1. Copy environment template and configure strong passwords:
+cp .env.example .env
 
-- **Port**: `server.port=8081`
-- **Database URL**: `jdbc:mysql://localhost:3306/tak_limited`
-- **File Upload Limits**:
-  - `spring.servlet.multipart.max-file-size=50MB`
-  - `spring.servlet.multipart.max-request-size=100MB`
-- **Thymeleaf Cache**: Disabled (`spring.thymeleaf.cache=false`) for live UI updates during development.
+# 2. Launch MySQL 8.4 (schema created by Flyway) & PropSphere app:
+docker-compose up -d --build
+
+# 3. (Optional, local/staging demo only) Load sample properties & demo data after Flyway has completed:
+docker compose exec -T db sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" propsphere_db' < database/seed.sql
+
+# Open your browser: http://localhost:8081/
+```
+
+### Option B: Local Clean Machine Setup
+```bash
+# 1. Create an empty MySQL database. Flyway applies the schema on application startup:
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS propsphere_db;"
+
+# 2. Copy canonical environment template and configure DB/admin credentials:
+cp .env.example .env
+
+# 3. Build, verify tests, and launch from Project/:
+cd Project
+./mvnw -B clean verify
+./mvnw spring-boot:run
+
+# (On Windows PowerShell):
+# cd Project
+# .\mvnw.cmd -B clean verify
+# .\mvnw.cmd spring-boot:run
+```
+
+*For comprehensive VPS production deployment, SSL setup, and environment variables guide, refer to [`HowToSetup.md`](HowToSetup.md).*
 
 ---
 
-## 🤝 Contributing
+## 📁 Repository Structure
 
-Contributions, suggestions, and pull requests are welcome!
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/NewFeature`)
-3. Commit your Changes (`git commit -m 'Add NewFeature'`)
-4. Push to the Branch (`git push origin feature/NewFeature`)
-5. Open a Pull Request
+```
+tak-web/
+├── README.md               # Product overview, features, technology stack
+├── HowToSetup.md           # Step-by-step install guide (Docker + VPS + Local)
+├── AGENTS.md               # AI coding assistant & developer guidelines
+├── CHANGELOG.md            # Semantic version history starting at 1.0.0
+├── LICENSE-NOTE.md         # Commercial software licensing terms
+├── .env.example            # Canonical environment variables template
+├── docker-compose.yml      # Multi-container production deployment (isolated DB network)
+├── database/
+│   ├── schema.sql          # Clean DDL creating database & 8 tables from scratch
+│   └── seed.sql            # Optional dev/demo dataset (never load in prod)
+├── docs/
+│   ├── API.md              # Complete route and endpoint documentation
+│   └── ERD.md              # Database Entity-Relationship diagram & specs
+└── Project/                # Full un-obfuscated Java Spring Boot application
+    ├── pom.xml             # Pinned Maven dependencies + Enforcer convergence
+    ├── lockfile.json       # Cryptographic dependency lockfile (maven-lockfile)
+    ├── Dockerfile          # Pinned multi-stage Eclipse Temurin 21.0.13 build
+    ├── mvnw / mvnw.cmd     # Zero-install Maven wrapper
+    └── src/                # Spring Boot config, controllers, services, repos, templates & CSS
+```
 
 ---
 
-## 📄 License
+## 📜 Licensing
 
-This project is developed for educational and portfolio purposes. Feel free to use and modify it.
+This software is distributed under commercial terms. Please review [`LICENSE-NOTE.md`](LICENSE-NOTE.md) for full terms regarding single-domain usage, white-label client deployment, and redistribution rights.

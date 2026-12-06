@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headAssets('Error | PropSphere Global PropTech')}"></head>
+<body class="error-page">
+
+<div class="error-card">
+    <div class="error-badge">
+        <i class="bi bi-shield-exclamation"></i>
+    </div>
+
+    <h2 class="fw-bold mb-2" th:text="${errorTitle != null ? errorTitle : 'An Unexpected Error Occurred'}">Error</h2>
+    <p class="badge bg-secondary mb-3" th:if="${statusCode}" th:text="'Status Code: ' + ${statusCode}">500</p>
+
+    <div class="alert alert-light border text-start p-3 rounded-3 mb-4">
+        <div class="text-danger fw-semibold mb-1"><i class="bi bi-info-circle"></i> Details:</div>
+        <div class="text-muted small" th:text="${errorMessage != null ? errorMessage : 'Please try returning to the previous page or sign in again.'}"></div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary px-4">
+            <i class="bi bi-arrow-left"></i> Go Back
+        </a>
+        <a href="/" class="btn btn-primary px-4">
+            <i class="bi bi-house"></i> Home
+        </a>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

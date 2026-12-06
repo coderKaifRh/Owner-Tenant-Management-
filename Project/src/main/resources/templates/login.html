@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headAssets('Sign In | PropSphere Global PropTech')}"></head>
+<body class="auth-page">
+
+<div class="glow-blob-1"></div>
+<div class="glow-blob-2"></div>
+
+<div class="login-card">
+    <div class="card-header-gradient">
+        <div class="brand-badge">
+            <i class="bi bi-globe2"></i> Global PropTech Platform
+        </div>
+        <h3 class="fw-bold text-white mb-1">PropSphere</h3>
+        <p class="small text-white-50 mb-0">Property Exchange &amp; Relocation Ecosystem</p>
+    </div>
+
+    <div class="card-body p-4">
+        <!-- Alerts -->
+        <div th:if="${param.registered}" class="alert alert-success d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-check-circle-fill fs-5"></i> <span>Account registered successfully! Please sign in.</span>
+        </div>
+        <div th:if="${param.logout}" class="alert alert-info d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-info-circle-fill fs-5"></i> <span>You have been securely signed out.</span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i> <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label fw-bold small text-muted text-uppercase">Username or Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter your username or email" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label fw-bold small text-muted text-uppercase">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-cta w-100 mb-3">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Account
+            </button>
+
+            <div class="text-center">
+                <span class="text-muted small">New to the platform? </span>
+                <a th:href="@{/signup}" class="text-decoration-none fw-bold text-primary small">Create an Account</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

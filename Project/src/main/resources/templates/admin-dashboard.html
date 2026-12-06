@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>SuperAdmin Control Center | PropSphere Global SaaS</title>
+    <th:block th:replace="~{fragments/layout :: iconAndCssAssets}"></th:block>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #0f172a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--text-main); line-height: 1.5; }
+        .navbar {
+            background: rgba(15, 23, 42, 0.98);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+        .brand { font-size: 1.25rem; font-weight: 800; color: white; display: flex; align-items: center; gap: 0.6rem; }
+        .badge-admin {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .nav-links { display: flex; gap: 0.8rem; align-items: center; }
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            padding: 0.55rem 1.1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .btn-nav:hover { background: rgba(255, 255, 255, 0.16); color: white; }
+        .container { max-width: 1340px; margin: 2rem auto; padding: 0 1.5rem; }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4f46e5, #38bdf8);
+        }
+        .kpi-title { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .kpi-value { font-size: 1.75rem; font-weight: 800; margin-top: 0.4rem; color: var(--secondary); }
+        .kpi-sub { font-size: 0.8rem; color: var(--success); margin-top: 0.25rem; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04);
+        }
+        .section-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+        .section-title { font-size: 1.05rem; font-weight: 700; color: var(--secondary); display: flex; align-items: center; gap: 0.5rem; }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+        th { background: #f8fafc; padding: 0.875rem 1.25rem; font-weight: 700; color: #64748b; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+        td { padding: 0.95rem 1.25rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover { background: #f8fafc; }
+        
+        .badge { padding: 0.3rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .badge-approved { background: #dcfce7; color: #166534; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-rejected { background: #fee2e2; color: #991b1b; }
+        .badge-featured { background: #e0e7ff; color: #3730a3; }
+        .badge-confirmed { background: #dbeafe; color: #1e40af; }
+        .badge-completed { background: #dcfce7; color: #166534; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
+        
+        .btn-action { padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; text-decoration: none; display: inline-block; transition: all 0.15s ease; }
+        .btn-approve { background: var(--success); color: white; }
+        .btn-approve:hover { background: #059669; }
+        .btn-reject { background: var(--danger); color: white; }
+        .btn-reject:hover { background: #dc2626; }
+        .btn-feature { background: #4f46e5; color: white; }
+        .btn-feature:hover { background: #4338ca; }
+        .btn-delete { background: #fee2e2; color: #dc2626; }
+        .btn-delete:hover { background: #fecaca; }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; padding: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group label { font-size: 0.82rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+        .form-control { padding: 0.65rem 0.85rem; border-radius: 10px; border: 1.5px solid var(--border); font-size: 0.92rem; width: 100%; }
+        .form-control:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+        .btn-save { background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+        .btn-save:hover { transform: translateY(-1px); box-shadow: 0 8px 16px rgba(79, 70, 229, 0.35); }
+        .alert-box { padding: 1rem 1.5rem; margin-bottom: 1.5rem; border-radius: 12px; font-weight: 600; font-size: 0.9rem; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <i class="bi bi-buildings-fill text-primary fs-4"></i>
+            <span th:text="${settings.agencyName}">Global Property Exchange</span>
+            <span class="badge-admin"><i class="bi bi-shield-lock-fill me-1"></i>SuperAdmin</span>
+        </div>
+        <div class="nav-links">
+            <span style="font-size: 0.85rem; color: #94a3b8;">Admin User: <strong class="text-white" th:text="${user.username}">admin</strong></span>
+            <a href="/owner/dashboard" class="btn-nav"><i class="bi bi-building me-1"></i>Owner Portal</a>
+            <a href="/tenant/search" class="btn-nav"><i class="bi bi-search me-1"></i>Tenant Search</a>
+            <a href="/transport" class="btn-nav"><i class="bi bi-truck me-1"></i>Transport Fleet</a>
+            <form th:action="@{/logout}" method="post" style="display:inline; margin:0;">
+                <button type="submit" class="btn-nav" style="color: #f87171; background: transparent; cursor: pointer;"><i class="bi bi-box-arrow-right me-1"></i>Sign Out</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div th:if="${param.countryPreset}" class="alert-box alert-success">
+            ✓ Country preset successfully applied! Platform currency, measurement units, transport fare rates, and major cities have been initialized.
+        </div>
+        <div th:if="${param.locationAdded}" class="alert-box alert-success">
+            ✓ New city / location added to active platform directory.
+        </div>
+        <div th:if="${param.locationDeleted}" class="alert-box alert-success">
+            ✓ Location removed from platform directory.
+        </div>
+        <div th:if="${param.transportRatesSaved}" class="alert-box alert-success">
+            ✓ Transport fleet rates updated successfully.
+        </div>
+        <div th:if="${param.transportUpdated}" class="alert-box alert-success">
+            ✓ Moving booking status and assigned logistics provider updated.
+        </div>
+        <div th:if="${param.settingsSaved}" class="alert-box alert-success">
+            ✓ Agency settings saved successfully.
+        </div>
+        <div th:if="${param.flatDeleted}" class="alert-box alert-success">
+            ✓ Property listing and associated media files deleted permanently.
+        </div>
+
+        <!-- KPI METRICS OVERVIEW -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Brokerage Commission Revenue</div>
+                <div class="kpi-value text-primary" th:text="${commissionFormatted}">$12,450.00</div>
+                <div class="kpi-sub" th:text="${settings.commissionPercentage} + '% Platform Rate'">5.0% Rate</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Active Property Rent Volume</div>
+                <div class="kpi-value text-success" th:text="${totalVolumeFormatted}">$249,000.00</div>
+                <div class="kpi-sub" th:text="${approvedFlats} + ' Active Listings'">4 Approved Listings</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Moving Logistics Volume</div>
+                <div class="kpi-value" style="color: #d97706;" th:text="${transportRevenueFormatted}">$2,850.00</div>
+                <div class="kpi-sub" th:text="${transportBookings.size()} + ' Total Moving Orders'">Moving Service</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Country & Market Setup</div>
+                <div class="kpi-value" style="font-size: 1.35rem;" th:text="${settings.country}">United States</div>
+                <div class="kpi-sub" th:text="'Currency: ' + ${settings.defaultCurrency} + ' (' + ${settings.currencySymbol} + ') | ' + ${settings.areaUnit}">USD ($) | sqft</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Registered Accounts</div>
+                <div class="kpi-value" th:text="${totalUsers}">12</div>
+                <div class="kpi-sub" th:text="${totalOwners} + ' Owners | ' + ${totalTenants} + ' Tenants'">Owners & Tenants</div>
+            </div>
+        </div>
+
+        <!-- 1. COUNTRY INITIALIZATION PRESET CARD -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-globe2 text-primary"></i>Country & Regional Market Setup (Sell to Client in Any Country)</div>
+                <span class="badge" style="background:#f1f5f9; color:#475569;" th:text="'Active Market: ' + ${settings.country}">Active Market</span>
+            </div>
+            <div style="padding: 1.5rem; background: #fafafa; border-bottom: 1px solid var(--border);">
+                <form th:action="@{/admin/country-preset}" method="post" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.4rem; color: #475569; text-transform: uppercase;">Select Buyer / Client's Country</label>
+                        <select name="country" class="form-control" required>
+                            <option th:each="c : ${supportedCountries}" th:value="${c}" th:text="${c}" th:selected="${c == settings.country}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-save" onclick="return confirm('Apply country preset? This will set standard currency, measurement units, major cities, and localized transport rates for this country.')">
+                            ⚡ Initialize Market for This Country
+                        </button>
+                    </div>
+                </form>
+                <div style="margin-top: 0.85rem; font-size: 0.82rem; color: var(--text-muted);">
+                    💡 Automatically configures: Local Currency (USD, GBP, AED, CAD, AUD, EUR, SAR, BDT etc.), Currency Symbol, Floor Area Unit (sqft / sqm), Major Cities directory, and localized vehicle moving fare rates.
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SUPPORTED LOCATIONS & CITIES MANAGEMENT -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-geo-alt-fill text-danger"></i>Active Cities & Locations Directory (<span th:text="${locations.size()}"></span>)</div>
+            </div>
+            <div style="padding: 1.25rem 1.5rem; background: #fff; border-bottom: 1px solid var(--border);">
+                <form th:action="@{/admin/location/add}" method="post" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="flex: 2; min-width: 200px;">
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem; color: #475569; text-transform: uppercase;">City Name</label>
+                        <input type="text" name="cityName" class="form-control" placeholder="e.g. Dubai, New York, Manchester, Toronto" required>
+                    </div>
+                    <div style="flex: 2; min-width: 200px;">
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem; color: #475569; text-transform: uppercase;">State / Region / Zone (Optional)</label>
+                        <input type="text" name="stateOrRegion" class="form-control" placeholder="e.g. Marina, Downtown, Brooklyn, GTA">
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem; color: #475569; text-transform: uppercase;">Country</label>
+                        <input type="text" name="country" class="form-control" th:value="${settings.country}">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-save" style="padding: 0.65rem 1.3rem;">+ Add Location</button>
+                    </div>
+                </form>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>City / Zone</th>
+                        <th>State / Region</th>
+                        <th>Country</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="loc : ${locations}">
+                        <td><strong th:text="${loc.cityName}">New York</strong></td>
+                        <td th:text="${loc.stateOrRegion != null && !loc.stateOrRegion.isBlank() ? loc.stateOrRegion : '—'}">NY</td>
+                        <td th:text="${loc.country}">United States</td>
+                        <td>
+                            <span th:if="${loc.active}" class="badge badge-approved">ACTIVE</span>
+                            <span th:unless="${loc.active}" class="badge badge-rejected">INACTIVE</span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <form th:action="@{/admin/location/{id}/toggle(id=${loc.id})}" method="post">
+                                    <button type="submit" class="btn-action" style="background:#f1f5f9; color:#334155;" th:text="${loc.active ? 'Disable' : 'Enable'}">Toggle</button>
+                                </form>
+                                <form th:action="@{/admin/location/{id}/delete(id=${loc.id})}" method="post" onsubmit="return confirm('Delete this city from platform?');">
+                                    <button type="submit" class="btn-action btn-delete">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 3. TRANSPORT FLEET PRICING & DISPATCH MANAGEMENT -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-truck text-warning"></i>Transport & Relocation Logistics Management</div>
+                <span class="badge badge-confirmed" th:text="${transportBookings.size()} + ' Total Orders'">Orders</span>
+            </div>
+
+            <!-- Transport Rates Form -->
+            <div style="padding: 1.25rem 1.5rem; background: #fafafa; border-bottom: 1px solid var(--border);">
+                <form th:action="@{/admin/transport/rates}" method="post">
+                    <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 1rem; color: var(--secondary);">
+                        Configure Moving Fare Rates (<span th:text="${settings.defaultCurrency}">USD</span>)
+                    </div>
+                    <div class="form-grid" style="padding: 0; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label>Small Truck Base (<span th:text="${settings.currencySymbol}">$</span>)</label>
+                            <input type="number" step="0.1" name="baseSmall" class="form-control" th:value="${settings.transportBaseSmall}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Medium Truck Base (<span th:text="${settings.currencySymbol}">$</span>)</label>
+                            <input type="number" step="0.1" name="baseMedium" class="form-control" th:value="${settings.transportBaseMedium}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Large Truck Base (<span th:text="${settings.currencySymbol}">$</span>)</label>
+                            <input type="number" step="0.1" name="baseLarge" class="form-control" th:value="${settings.transportBaseLarge}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Helper Rate / Person (<span th:text="${settings.currencySymbol}">$</span>)</label>
+                            <input type="number" step="0.1" name="workerRate" class="form-control" th:value="${settings.transportWorkerRate}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Per-Km Rate (<span th:text="${settings.currencySymbol}">$</span>)</label>
+                            <input type="number" step="0.1" name="perKmRate" class="form-control" th:value="${settings.transportPerKmRate}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Agency Margin (%)</label>
+                            <input type="number" step="0.1" name="commission" class="form-control" th:value="${settings.transportCommissionPercentage}" required>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <button type="submit" class="btn-save" style="padding: 0.65rem 1.3rem;">Update Moving Rates</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Transport Bookings Orders Table -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Ref</th>
+                        <th>Customer & Contact</th>
+                        <th>Route (Pickup ➔ Dropoff)</th>
+                        <th>Date & Time</th>
+                        <th>Vehicle & Helpers</th>
+                        <th>Total Cost</th>
+                        <th>Status</th>
+                        <th>Assigned Partner & Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${transportBookings}">
+                        <td><strong class="text-primary" th:text="'#MOV-' + ${b.id}">#MOV-1</strong></td>
+                        <td>
+                            <strong th:text="${b.customerName}">Customer</strong><br>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="${b.customerPhone}">Phone</span>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.8rem;">
+                                <strong>From:</strong> <span th:text="${b.pickupAddress}"></span><br>
+                                <strong>To:</strong> <span th:text="${b.destinationAddress}"></span>
+                            </div>
+                        </td>
+                        <td>
+                            <strong th:text="${b.movingDate}">Date</strong><br>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="${b.movingTimeSlot}">Morning</span>
+                        </td>
+                        <td>
+                            <span class="badge" style="background:#f1f5f9; color:#334155;" th:text="${b.truckSize}">Medium</span>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="${b.workersCount} + ' Helpers'">2 Helpers</span>
+                        </td>
+                        <td>
+                            <strong style="color: var(--success);" th:text="${currencyService.format(b.totalCost, b.currency)}">$185.00</strong>
+                        </td>
+                        <td>
+                            <span th:if="${b.status == 'PENDING'}" class="badge badge-pending">PENDING</span>
+                            <span th:if="${b.status == 'CONFIRMED'}" class="badge badge-confirmed">CONFIRMED</span>
+                            <span th:if="${b.status == 'ASSIGNED'}" class="badge badge-featured">ASSIGNED</span>
+                            <span th:if="${b.status == 'COMPLETED'}" class="badge badge-completed">COMPLETED</span>
+                            <span th:if="${b.status == 'CANCELLED'}" class="badge badge-cancelled">CANCELLED</span>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/transport/{id}/status(id=${b.id})}" method="post" style="display: flex; gap: 0.3rem; flex-direction: column;">
+                                <input type="text" name="assignedPartner" class="form-control" style="padding: 0.3rem 0.5rem; font-size: 0.8rem;"
+                                       th:value="${b.assignedPartner}" placeholder="Mover / Driver Name">
+                                <div style="display: flex; gap: 0.3rem;">
+                                    <select name="status" class="form-control" style="padding: 0.3rem 0.5rem; font-size: 0.8rem;">
+                                        <option value="PENDING" th:selected="${b.status == 'PENDING'}">Pending</option>
+                                        <option value="CONFIRMED" th:selected="${b.status == 'CONFIRMED'}">Confirm</option>
+                                        <option value="ASSIGNED" th:selected="${b.status == 'ASSIGNED'}">Assign</option>
+                                        <option value="COMPLETED" th:selected="${b.status == 'COMPLETED'}">Complete</option>
+                                        <option value="CANCELLED" th:selected="${b.status == 'CANCELLED'}">Cancel</option>
+                                    </select>
+                                    <button type="submit" class="btn-action btn-feature" style="padding: 0.3rem 0.6rem;">Update</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${transportBookings.isEmpty()}">
+                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                            No moving requests currently booked.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 4. PENDING PROPERTY MODERATION QUEUE -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-clock-history text-warning"></i>Property Verification & Moderation Queue</div>
+                <span class="badge badge-pending" th:text="${pendingFlats} + ' Pending Verification'">2 Pending</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Flat ID</th>
+                        <th>Property Details</th>
+                        <th>Location</th>
+                        <th>Rent</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="flat : ${allFlats}" th:if="${flat.approvalStatus == 'PENDING_APPROVAL'}">
+                        <td th:text="'#' + ${flat.flatId}">#101</td>
+                        <td>
+                            <strong th:text="${flat.title}">Luxury Penthouse</strong><br>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);" th:text="${flat.bedroom} + ' Bed • ' + ${flat.washroom} + ' Bath • ' + ${flat.size} + ' ' + ${flat.areaUnit}"></span>
+                        </td>
+                        <td th:text="${flat.location}">Downtown</td>
+                        <td><strong th:text="${currencyService.format(flat.rent, flat.currency)}">$2,500.00</strong></td>
+                        <td th:text="${flat.owner != null ? flat.owner.username : 'User #' + flat.ownerId}">User #1</td>
+                        <td><span class="badge badge-pending">PENDING APPROVAL</span></td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <form th:action="@{/admin/flat/{id}/approve(id=${flat.flatId})}" method="post">
+                                    <button type="submit" class="btn-action btn-approve">✓ Approve</button>
+                                </form>
+                                <form th:action="@{/admin/flat/{id}/reject(id=${flat.flatId})}" method="post">
+                                    <button type="submit" class="btn-action btn-reject">✕ Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${pendingFlats == 0}">
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                            🎉 All listings are up to date! No properties currently pending moderation.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 5. ALL MANAGED PROPERTIES -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-houses-fill text-primary"></i>All Managed Properties</div>
+                <span class="badge" style="background:#f1f5f9; color:#475569;" th:text="${allFlats.size()} + ' Total Properties'">Total</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title & Specs</th>
+                        <th>Location</th>
+                        <th>Rent</th>
+                        <th>Approval</th>
+                        <th>Availability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="flat : ${pagedFlats != null ? pagedFlats : allFlats}">
+                        <td th:text="'#' + ${flat.flatId}">#101</td>
+                        <td>
+                            <strong th:text="${flat.title}">Sunset Heights</strong>
+                            <span th:if="${flat.featured}" class="badge badge-featured">FEATURED</span>
+                        </td>
+                        <td th:text="${flat.location}">Uptown</td>
+                        <td th:text="${currencyService.format(flat.rent, flat.currency)}">$1,800.00</td>
+                        <td>
+                            <span th:if="${flat.approvalStatus == 'APPROVED'}" class="badge badge-approved">APPROVED</span>
+                            <span th:if="${flat.approvalStatus == 'PENDING_APPROVAL'}" class="badge badge-pending">PENDING</span>
+                            <span th:if="${flat.approvalStatus == 'REJECTED'}" class="badge badge-rejected">REJECTED</span>
+                        </td>
+                        <td>
+                            <span th:if="${flat.status == 'Available'}" style="color: var(--success); font-weight: 700;">Available</span>
+                            <span th:if="${flat.status != 'Available'}" style="color: var(--text-muted);">Rented</span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.4rem;">
+                                <form th:action="@{/admin/flat/{id}/toggle-featured(id=${flat.flatId})}" method="post">
+                                    <button type="submit" class="btn-action btn-feature" th:text="${flat.featured} ? '★ Unfeature' : '☆ Feature'"></button>
+                                </form>
+                                <form th:action="@{/admin/flat/{id}/delete(id=${flat.flatId})}" method="post" onsubmit="return confirm('Permanently delete this property?');">
+                                    <button type="submit" class="btn-action btn-delete">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${totalPages != null and totalPages > 1}" style="display:flex; gap:0.4rem; justify-content:flex-end; margin-top:1rem;">
+                <a th:if="${currentPage > 0}" th:href="@{/admin/dashboard(page=${currentPage - 1})}" class="btn-action" style="background:#f1f5f9; color:#334155;">Previous</a>
+                <a th:each="p : ${#numbers.sequence(0, totalPages - 1)}"
+                   th:href="@{/admin/dashboard(page=${p})}"
+                   th:text="${p + 1}"
+                   class="btn-action"
+                   th:style="${p == currentPage} ? 'background:#2563eb; color:#ffffff;' : 'background:#f1f5f9; color:#334155;'">1</a>
+                <a th:if="${currentPage + 1 < totalPages}" th:href="@{/admin/dashboard(page=${currentPage + 1})}" class="btn-action" style="background:#f1f5f9; color:#334155;">Next</a>
+            </div>
+        </div>
+
+        <!-- 6. AGENCY MONETIZATION & PLATFORM SETTINGS -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-gear-fill text-secondary"></i>Agency Monetization & Business Configuration</div>
+            </div>
+            <form th:action="@{/admin/settings}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Agency / Platform Name</label>
+                        <input type="text" name="agencyName" class="form-control" th:value="${settings.agencyName}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Country / Market</label>
+                        <input type="text" name="country" class="form-control" th:value="${settings.country}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Brokerage Commission Rate (%)</label>
+                        <input type="number" step="0.1" name="commissionPercentage" class="form-control" th:value="${settings.commissionPercentage}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Default Currency Code</label>
+                        <input type="text" name="defaultCurrency" class="form-control" th:value="${settings.defaultCurrency}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Currency Symbol</label>
+                        <input type="text" name="currencySymbol" class="form-control" th:value="${settings.currencySymbol}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Default Area Unit</label>
+                        <select name="areaUnit" class="form-control">
+                            <option value="sqft" th:selected="${settings.areaUnit == 'sqft'}">Square Feet (sqft)</option>
+                            <option value="sqm" th:selected="${settings.areaUnit == 'sqm'}">Square Meters (sqm)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Support / Billing Email</label>
+                        <input type="email" name="supportEmail" class="form-control" th:value="${settings.supportEmail}" required>
+                    </div>
+                </div>
+                <div style="padding: 0 1.5rem 1.5rem 1.5rem; text-align: right;">
+                    <button type="submit" class="btn-save">Save Platform Configuration</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 7. USER ROLES & DIRECTORY -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-people-fill text-primary"></i>User Directory & Roles</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Contact Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users}">
+                        <td th:text="'#' + ${u.userId}">#1</td>
+                        <td><strong th:text="${u.username}">john_doe</strong></td>
+                        <td>
+                            <span th:if="${u.role == 'Admin'}" class="badge-admin">Admin</span>
+                            <span th:if="${u.role == 'Owner'}" class="badge" style="background:#e0f2fe; color:#0369a1;">Property Owner</span>
+                            <span th:if="${u.role == 'Tenant'}" class="badge" style="background:#f1f5f9; color:#334155;">Tenant</span>
+                        </td>
+                        <td th:text="${u.phone != null ? u.phone : 'N/A'}">+1 415 555 2671</td>
+                        <td>
+                            <form th:if="${u.role != 'Admin'}" th:action="@{/admin/user/{id}/delete(id=${u.userId})}" method="post" onsubmit="return confirm('Delete this user account?');">
+                                <button type="submit" class="btn-action btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Relocation &amp; Transport Logistics | PropSphere Global SaaS</title>
+    <th:block th:replace="~{fragments/layout :: bootstrapHeadAssets}"></th:block>
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; }
+        .navbar-custom {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .hero-banner {
+            background: radial-gradient(circle at 80% 20%, #312e81 0%, #1e1b4b 50%, #0f172a 100%);
+            color: white;
+            padding: 50px 0;
+            border-radius: 0 0 28px 28px;
+            margin-bottom: 30px;
+        }
+        .card-custom {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+            padding: 30px;
+        }
+        .truck-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f8fafc;
+        }
+        .truck-card:hover {
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+        }
+        .truck-card.active {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            color: #4338ca;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.15);
+        }
+        .truck-card i { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+        .truck-title { font-weight: 700; font-size: 0.95rem; }
+        .truck-rate { font-size: 0.82rem; font-weight: 600; color: #64748b; }
+        .truck-card.active .truck-rate { color: #4f46e5; }
+        
+        .badge-pending { background: #fef3c7; color: #92400e; font-weight: 700; }
+        .badge-confirmed { background: #dbeafe; color: #1e40af; font-weight: 700; }
+        .badge-assigned { background: #e0e7ff; color: #3730a3; font-weight: 700; }
+        .badge-completed { background: #dcfce7; color: #166534; font-weight: 700; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; font-weight: 700; }
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 0.92rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+        .btn-cta {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 15px 25px -5px rgba(79, 70, 229, 0.45);
+            color: white;
+        }
+        .table-custom {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+        .table-custom th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 16px;
+            border-bottom: 1.5px solid #e2e8f0;
+        }
+        .table-custom td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom py-3 mb-0">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+            <i class="bi bi-truck text-primary fs-4"></i>
+            <span th:text="${settings.agencyName}">Global Property Exchange</span>
+            <span class="badge bg-warning text-dark ms-2" style="font-size:0.75rem;">Moving & Fleet Logistics</span>
+        </a>
+        <div class="d-flex align-items-center gap-3 text-white">
+            <span th:if="${user != null}" class="text-white-50 small d-none d-md-inline">
+                Signed in as: <strong class="text-white" th:text="${user.username}">User</strong>
+            </span>
+            <a th:if="${user != null and user.isOwner()}" th:href="@{/owner/dashboard}" class="btn btn-outline-light btn-sm">Owner Portal</a>
+            <a th:if="${user != null and user.isTenant()}" th:href="@{/tenant/search}" class="btn btn-outline-light btn-sm">Property Search</a>
+            <a th:if="${user != null and user.isAdmin()}" th:href="@{/admin/dashboard}" class="btn btn-warning btn-sm fw-bold">Admin Portal</a>
+            <form th:action="@{/logout}" method="post" class="m-0 d-inline">
+                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="container text-center">
+        <h2 class="display-6 fw-bold mb-2">Relocation & Transport Logistics</h2>
+        <p class="text-white-50 fs-5 mb-0" style="max-width: 600px; margin: 0 auto;">
+            Professional moving crew and verified vehicles for tenants and property owners in <strong class="text-white" th:text="${settings.country}">United States</strong>.
+        </p>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Booking Confirmation Alert -->
+    <div th:if="${bookingSuccess}" class="alert alert-success alert-dismissible fade show p-4 rounded-4 shadow-sm mb-4 border-0" role="alert" style="background:#dcfce7; color:#166534;">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-check-circle-fill text-success fs-1"></i>
+            <div>
+                <h4 class="alert-heading fw-bold mb-1">Moving Request Confirmed!</h4>
+                <p class="mb-0">
+                    Your transport order reference is <strong class="badge bg-success fs-6" th:text="'#MOV-' + ${refId}">#MOV-100</strong>.
+                    Our operations team will assign a verified mover and notify you shortly.
+                </p>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4 p-3 rounded-4 shadow-sm" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
+            <span class="fw-semibold" th:text="${error}"></span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Live Fleet Rates Strip -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 rounded-4 text-center bg-white">
+                <i class="bi bi-truck-flatbed text-primary fs-3 mb-1"></i>
+                <div class="text-muted small fw-bold text-uppercase">Small Pickup</div>
+                <h4 class="fw-bold mb-0 text-dark" th:text="${currencyService.format(settings.transportBaseSmall, settings.defaultCurrency)}">$50</h4>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 rounded-4 text-center bg-white">
+                <i class="bi bi-truck text-success fs-3 mb-1"></i>
+                <div class="text-muted small fw-bold text-uppercase">Medium Truck</div>
+                <h4 class="fw-bold mb-0 text-dark" th:text="${currencyService.format(settings.transportBaseMedium, settings.defaultCurrency)}">$100</h4>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 rounded-4 text-center bg-white">
+                <i class="bi bi-box-seam-fill text-warning fs-3 mb-1"></i>
+                <div class="text-muted small fw-bold text-uppercase">Large Van</div>
+                <h4 class="fw-bold mb-0 text-dark" th:text="${currencyService.format(settings.transportBaseLarge, settings.defaultCurrency)}">$180</h4>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 rounded-4 text-center bg-white">
+                <i class="bi bi-people-fill text-info fs-3 mb-1"></i>
+                <div class="text-muted small fw-bold text-uppercase">Helper Labor</div>
+                <h4 class="fw-bold mb-0 text-dark" th:text="${currencyService.format(settings.transportWorkerRate, settings.defaultCurrency)} + '/helper'">$25</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Fare Estimator -->
+        <div class="col-lg-5">
+            <div class="card-custom h-100">
+                <h5 class="fw-bold mb-1 text-dark"><i class="bi bi-calculator text-primary me-2"></i>Quick Fare Estimator</h5>
+                <p class="text-muted small mb-4">Calculate moving rates before placing your order.</p>
+
+                <form th:action="@{/transport/calculate}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Vehicle Capacity</label>
+                        <select class="form-select" name="size" required>
+                            <option value="Small" th:selected="${selectedSize == 'Small'}">Small Pickup (1 Room / Studio)</option>
+                            <option value="Medium" th:selected="${selectedSize == null or selectedSize == 'Medium'}">Medium Moving Truck (2-3 Bed Apartment)</option>
+                            <option value="Large" th:selected="${selectedSize == 'Large'}">Large Covered Van (Full Villa / Heavy Goods)</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Helpers Required</label>
+                            <input type="number" class="form-control" name="workers" min="0" max="10"
+                                   th:value="${workerCount != null ? workerCount : 2}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Est. Distance (km)</label>
+                            <input type="number" step="0.1" class="form-control" name="distanceKm" min="1"
+                                   th:value="${distanceKm != null ? distanceKm : 10.0}" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-primary w-100 py-2 fw-bold mb-3">
+                        <i class="bi bi-arrow-repeat me-1"></i> Compute Fare Estimate
+                    </button>
+                </form>
+
+                <!-- Calculation Result -->
+                <div th:if="${calculated}" class="card border-0 p-4 rounded-4 text-center mt-3 shadow-sm" style="background:#eef2ff; border: 1.5px solid #c7d2fe !important;">
+                    <span class="badge bg-indigo-500 text-white mx-auto mb-2 px-3 py-1 fw-bold" style="background:#4f46e5;">ESTIMATED FARE</span>
+                    <h2 class="fw-bold text-dark display-6 mb-1" th:text="${formattedCost}">$185.00</h2>
+                    <p class="small text-muted mb-0">Includes vehicle base fare, helper labor, and transit mileage.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real Booking Form -->
+        <div class="col-lg-7">
+            <div class="card-custom">
+                <h5 class="fw-bold mb-1 text-dark"><i class="bi bi-calendar2-check text-success me-2"></i>Schedule Moving Service</h5>
+                <p class="text-muted small mb-4">Complete your details to schedule your move with verified movers.</p>
+
+                <form th:action="@{/transport/book}" method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Full Name</label>
+                            <input type="text" class="form-control" name="customerName"
+                                   th:value="${user != null ? (user.fullName != null ? user.fullName : user.username) : ''}"
+                                   placeholder="Full name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Phone Number (with Country Code)</label>
+                            <input type="tel" class="form-control" name="customerPhone"
+                                   th:value="${user != null ? user.phone : ''}"
+                                   placeholder="e.g. +12025550199" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Email Address (Optional)</label>
+                        <input type="email" class="form-control" name="customerEmail"
+                               th:value="${user != null ? user.email : ''}"
+                               placeholder="For booking receipt and dispatch updates">
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Pickup Address</label>
+                            <input type="text" class="form-control" name="pickupAddress" list="locationOptions"
+                                   placeholder="Street, Building, City" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Destination Address</label>
+                            <input type="text" class="form-control" name="destinationAddress" list="locationOptions"
+                                   placeholder="Destination flat / address" required>
+                        </div>
+                    </div>
+
+                    <datalist id="locationOptions">
+                        <option th:each="loc : ${activeLocations}" th:value="${loc.displayName}"></option>
+                    </datalist>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Moving Date</label>
+                            <input type="date" class="form-control" name="movingDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Preferred Time Slot</label>
+                            <select class="form-select" name="movingTimeSlot" required>
+                                <option value="Morning (8:00 AM - 12:00 PM)">Morning (8:00 AM - 12:00 PM)</option>
+                                <option value="Afternoon (12:00 PM - 4:00 PM)" selected>Afternoon (12:00 PM - 4:00 PM)</option>
+                                <option value="Evening (4:00 PM - 8:00 PM)">Evening (4:00 PM - 8:00 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Vehicle Size</label>
+                            <select class="form-select" name="truckSize" required>
+                                <option value="Small" th:selected="${selectedSize == 'Small'}">Small Pickup</option>
+                                <option value="Medium" th:selected="${selectedSize == null or selectedSize == 'Medium'}">Medium Truck</option>
+                                <option value="Large" th:selected="${selectedSize == 'Large'}">Large Covered Van</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Helpers Count</label>
+                            <input type="number" class="form-control" name="workersCount" min="0" max="8"
+                                   th:value="${workerCount != null ? workerCount : 2}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted text-uppercase">Est. Distance (km)</label>
+                            <input type="number" step="0.1" class="form-control" name="estimatedDistanceKm" min="1"
+                                   th:value="${distanceKm != null ? distanceKm : 10.0}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Special Moving Instructions (Optional)</label>
+                        <textarea class="form-control" name="specialInstructions" rows="2"
+                                  placeholder="Elevator availability, fragile glassware, large furniture etc."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-cta w-100">
+                        <i class="bi bi-shield-check me-1"></i> Confirm & Book Moving Service
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Moving Bookings History -->
+    <div th:if="${myBookings != null and !myBookings.isEmpty()}" class="card card-custom mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history text-primary me-2"></i>My Scheduled Moving Bookings</h5>
+            <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill" th:text="${myBookings.size()} + ' Orders'">Orders</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Route</th>
+                        <th>Date & Time</th>
+                        <th>Vehicle</th>
+                        <th>Total Cost</th>
+                        <th>Status</th>
+                        <th>Assigned Mover</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${myBookings}">
+                        <td><strong class="text-primary" th:text="'#MOV-' + ${b.id}"></strong></td>
+                        <td>
+                            <div class="small">
+                                <span class="text-muted">From:</span> <span th:text="${b.pickupAddress}"></span><br>
+                                <span class="text-muted">To:</span> <strong th:text="${b.destinationAddress}"></strong>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small">
+                                <strong th:text="${b.movingDate}"></strong><br>
+                                <span class="text-muted" th:text="${b.movingTimeSlot}"></span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border" th:text="${b.truckSize} + ' Truck'"></span>
+                            <span class="small text-muted" th:text="${b.workersCount} + ' Helpers'"></span>
+                        </td>
+                        <td>
+                            <strong class="text-success" th:text="${currencyService.format(b.totalCost, b.currency)}"></strong>
+                        </td>
+                        <td>
+                            <span th:if="${b.status == 'PENDING'}" class="badge badge-pending">PENDING</span>
+                            <span th:if="${b.status == 'CONFIRMED'}" class="badge badge-confirmed">CONFIRMED</span>
+                            <span th:if="${b.status == 'ASSIGNED'}" class="badge badge-assigned">ASSIGNED</span>
+                            <span th:if="${b.status == 'COMPLETED'}" class="badge badge-completed">COMPLETED</span>
+                            <span th:if="${b.status == 'CANCELLED'}" class="badge badge-cancelled">CANCELLED</span>
+                        </td>
+                        <td>
+                            <span th:if="${b.assignedPartner != null and !b.assignedPartner.isBlank()}" class="small fw-bold text-primary" th:text="${b.assignedPartner}"></span>
+                            <span th:unless="${b.assignedPartner != null and !b.assignedPartner.isBlank()}" class="small text-muted">Awaiting Dispatch</span>
+                        </td>
+                        <td>
+                            <form th:if="${b.status == 'PENDING'}" th:action="@{'/transport/cancel/' + ${b.id}}" method="post" onsubmit="return confirm('Cancel this moving booking?')">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

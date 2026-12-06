@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Verified Properties | PropSphere Global SaaS</title>
+    <th:block th:replace="~{fragments/layout :: bootstrapHeadAssets}"></th:block>
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; }
+        .navbar-custom {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .flat-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .flat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.12);
+            border-color: #cbd5e1;
+        }
+        .card-img-wrapper {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            background: #e2e8f0;
+        }
+        .flat-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .flat-card:hover .flat-photo {
+            transform: scale(1.05);
+        }
+        .badge-price {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            background: rgba(15, 23, 42, 0.9);
+            color: white;
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 6px 14px;
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .badge-featured {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
+        }
+        .spec-pill {
+            background: #f1f5f9;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .btn-lease {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            color: white;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 10px;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .btn-lease:hover {
+            transform: translateY(-1px);
+            color: white;
+            box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom py-3 mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+            <i class="bi bi-buildings-fill text-primary fs-4"></i>
+            <span th:text="${settings.agencyName}">Global Property Exchange</span>
+        </a>
+        <div class="d-flex align-items-center gap-3 text-white">
+            <a th:href="@{/tenant/search}" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left"></i> Modify Search</a>
+            <a th:href="@{/transport}" class="btn btn-warning btn-sm fw-bold"><i class="bi bi-truck"></i> Transport Service</a>
+            <form th:action="@{/logout}" method="post" class="m-0 d-inline">
+                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <!-- Success Banner -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-4 p-3 rounded-4 shadow-sm" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success fs-4"></i>
+            <span class="fw-semibold" th:text="${success}"></span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Advance Payment Estimate Card -->
+    <div th:if="${estimatedAdvanceFormatted}" class="card border-0 shadow-sm p-4 mb-4 rounded-4 text-white" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <span class="badge bg-white text-primary mb-2 fw-bold">Financial Advance Breakdown</span>
+                <h4 class="fw-bold mb-1">Standard Security Deposit (2 Months)</h4>
+                <p class="mb-0 text-white-50 small">Estimated security deposit for your selected budget limit: <strong class="text-white fs-5" th:text="${estimatedAdvanceFormatted}">$5,000.00</strong></p>
+            </div>
+            <a th:href="@{/transport}" class="btn btn-light fw-bold px-4 py-2 text-primary shadow-sm rounded-pill">
+                <i class="bi bi-truck me-1"></i> Book Moving Helpers
+            </a>
+        </div>
+    </div>
+
+    <!-- Results Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Verified Properties Available</h3>
+            <p class="text-muted small mb-0" th:text="${totalElements != null ? totalElements : flats.size()} + ' matching listings ready for lease.'">4 properties found</p>
+        </div>
+        <a th:href="@{/tenant/search}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-funnel"></i> Adjust Filters
+        </a>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${flats.isEmpty()}" class="card border-0 shadow-sm p-5 text-center rounded-4 my-5">
+        <div class="mb-3 text-muted">
+            <i class="bi bi-house-x" style="font-size: 3.5rem;"></i>
+        </div>
+        <h4 class="fw-bold mb-2">No Properties Matching Your Criteria</h4>
+        <p class="text-muted small mb-4" style="max-width: 480px; margin: 0 auto;">
+            We couldn't find available verified properties matching that exact combination. Try broadening your budget or exploring other active cities.
+        </p>
+        <div>
+            <a th:href="@{/tenant/search}" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold">
+                View All Available Properties
+            </a>
+        </div>
+    </div>
+
+    <!-- Properties Grid -->
+    <div class="row g-4" th:if="${!flats.isEmpty()}">
+        <div class="col-md-6 col-lg-4" th:each="flat : ${flats}">
+            <div class="flat-card">
+                <div class="card-img-wrapper">
+                    <img th:if="${flat.firstImage != null}" th:src="${flat.firstImage}" class="flat-photo" alt="Property Image">
+                    <div th:if="${flat.firstImage == null}" class="w-100 h-100 d-flex align-items-center justify-content-center text-muted bg-light">
+                        <i class="bi bi-image fs-1 text-secondary"></i>
+                    </div>
+                    <span th:if="${flat.featured}" class="badge-featured"><i class="bi bi-star-fill me-1"></i>FEATURED</span>
+                    <div class="badge-price" th:text="${currencyService.format(flat.rent, flat.currency)} + ' / mo'">$2,500 / mo</div>
+                </div>
+
+                <div class="card-body p-4 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="fw-bold mb-0 text-truncate text-dark" style="max-width: 85%;" th:text="${flat.title}">Apartment Title</h5>
+                        <i class="bi bi-patch-check-fill text-primary" title="Verified Property"></i>
+                    </div>
+
+                    <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i><span th:text="${flat.location}">City, Location</span></p>
+                    <p class="text-muted small mb-3" th:if="${flat.owner != null}"><i class="bi bi-person-badge me-1 text-primary"></i>Hosted by <span class="fw-semibold" th:text="${flat.owner.fullName != null and !flat.owner.fullName.isBlank() ? flat.owner.fullName : flat.owner.username}">Verified Owner</span></p>
+
+                    <div class="d-flex justify-content-between gap-2 mb-3">
+                        <div class="spec-pill"><i class="bi bi-bounding-box me-1"></i><span th:text="${flat.size} + ' ' + ${flat.areaUnit}">1200 sqft</span></div>
+                        <div class="spec-pill"><i class="bi bi-door-closed me-1"></i><span th:text="${flat.bedroom} + ' Bed'">3 Bed</span></div>
+                        <div class="spec-pill"><i class="bi bi-droplet me-1"></i><span th:text="${flat.washroom} + ' Bath'">2 Bath</span></div>
+                    </div>
+
+                    <p class="text-muted small flex-grow-1 mb-4" th:text="${flat.description != null and !flat.description.isBlank() ? flat.description : 'High-grade residential apartment with round-the-clock security and verified agency lease protection.'}"></p>
+
+                    <div class="mt-auto">
+                        <a th:href="@{/lease/view/{id}(id=${flat.flatId})}" class="btn btn-lease w-100 shadow-sm">
+                            <i class="bi bi-file-earmark-check me-1"></i> Review & Sign Digital Lease
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <nav th:if="${totalPages != null and totalPages > 1}" aria-label="Property search pagination" class="mt-5 d-flex justify-content-center">
+        <ul class="pagination shadow-sm">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/tenant/results(location=${searchLocation}, maxRent=${searchMaxRent}, minSize=${searchMinSize}, page=${currentPage - 1}, size=${pageSize})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="p : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${p == currentPage} ? 'active'">
+                <a class="page-link" th:href="@{/tenant/results(location=${searchLocation}, maxRent=${searchMaxRent}, minSize=${searchMinSize}, page=${p}, size=${pageSize})}" th:text="${p + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/tenant/results(location=${searchLocation}, maxRent=${searchMaxRent}, minSize=${searchMinSize}, page=${currentPage + 1}, size=${pageSize})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
