@@ -9,6 +9,13 @@
 
 ---
 
+## 🚀 Live Preview
+
+- **Live Published URL:** https://limits-developing-amendments-communities.trycloudflare.com
+- **Demo Access:** Public self-registration for **Tenant** and **Property Owner** accounts is enabled directly on `/signup` (reviewer demo credentials are provided out-of-band during submission review and are never stored in documentation).
+
+---
+
 ## 📖 Product Overview
 
 **PropSphere** is an enterprise-grade B2B Property Management & Real Estate Marketplace SaaS platform designed for property management firms, rental agencies, real estate brokers, and proptech entrepreneurs worldwide.

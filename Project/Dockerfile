@@ -15,8 +15,9 @@ COPY .mvn .mvn/
 # Ensure executable permissions on maven wrapper
 RUN chmod +x ./mvnw
 
-# Pre-fetch project dependencies fail-fast (no silent masking)
-RUN ./mvnw dependency:go-offline -B
+# Pre-fetch project dependencies and validate lockfile early (fail-fast)
+RUN ./mvnw dependency:go-offline -B && \
+    ./mvnw io.github.chains-project:maven-lockfile:validate -B
 
 # Copy application source code
 COPY src ./src
@@ -52,7 +53,7 @@ EXPOSE 8081
 
 # Healthcheck against the root endpoint using configured SERVER_PORT
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -f http://localhost:${PORT:-${SERVER_PORT:-8081}}/ || exit 1
+  CMD curl -f http://localhost:${SERVER_PORT:-8081}/ || exit 1
 
 # Configurable JVM & runtime environment defaults
 ENV SERVER_PORT=8081 \

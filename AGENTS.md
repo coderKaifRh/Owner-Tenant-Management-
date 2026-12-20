@@ -88,6 +88,7 @@ tak-web/
         │   │       ├── LocationService.java       # Country presets & active location queries
         │   │       ├── LoginAttemptService.java   # Brute-force & login throttling protection
         │   │       ├── MaintenanceService.java    # Ticket ownership & status transitions
+        │   │       ├── PasswordPolicy.java        # Shared password strength & placeholder rules
         │   │       ├── PhoneValidatorService.java # Google libphonenumber E.164 parsing
         │   │       ├── TransportService.java      # Relocation fare pricing & booking ownership
         │   │       └── UserService.java           # BCrypt auth, registration & role whitelist

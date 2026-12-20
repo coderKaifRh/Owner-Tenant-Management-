@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.6] - 2026-12-11
+
+### Secrets Hygiene, Dockerfile Early Validation & Shared PasswordPolicy
+- **Removed Demo Passwords from `README.md`:** Kept the live demo URL while keeping demo credentials out-of-band (never committed in docs).
+- **Clarified `.env.example` Scope:** Documented that `DB_HOST` applies to non-Docker runs (`docker-compose` uses `db`) and `useSSL=false` in `DB_JDBC_PARAMS` applies only to bundled in-network/local databases.
+- **Hardened `Project/Dockerfile`:** Added early `maven-lockfile:validate` right after `dependency:go-offline` and simplified `HEALTHCHECK` to `${SERVER_PORT:-8081}`.
+- **Shared `PasswordPolicy` Component:** Extracted `com.tak.web.service.PasswordPolicy` to centralize password strength and placeholder guards across `AdminBootstrapConfig`, `UserService.register`, and `UserService.changePassword`.
+- **Compact Dependency Lockfile:** Regenerated `Project/lockfile.json` (`lockfileVersion=2`, `reduced=true`, `includeMavenPlugins=false`) for faster builds and cleaner repository footprint.
+
 ## [1.0.5] - 2026-12-03
 
 ### Database Access Hardening, Single-Source Migrations & N+1 Elimination

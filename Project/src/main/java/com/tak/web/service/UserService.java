@@ -25,16 +25,26 @@ public class UserService implements UserDetailsService {
     private final PhoneValidatorService phoneValidatorService;
     private final PasswordEncoder passwordEncoder;
     private final LoginAttemptService loginAttemptService;
+    private final PasswordPolicy passwordPolicy;
+
+    public UserService(UserRepository userRepository,
+                       PhoneValidatorService phoneValidatorService,
+                       PasswordEncoder passwordEncoder,
+                       LoginAttemptService loginAttemptService) {
+        this(userRepository, phoneValidatorService, passwordEncoder, loginAttemptService, new PasswordPolicy());
+    }
 
     @Autowired
     public UserService(UserRepository userRepository,
                        PhoneValidatorService phoneValidatorService,
                        @Lazy PasswordEncoder passwordEncoder,
-                       LoginAttemptService loginAttemptService) {
+                       LoginAttemptService loginAttemptService,
+                       PasswordPolicy passwordPolicy) {
         this.userRepository = userRepository;
         this.phoneValidatorService = phoneValidatorService;
         this.passwordEncoder = passwordEncoder;
         this.loginAttemptService = loginAttemptService;
+        this.passwordPolicy = passwordPolicy;
     }
 
     @Override
@@ -122,9 +132,7 @@ public class UserService implements UserDetailsService {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Username cannot be empty.");
         }
-        if (rawPassword == null || rawPassword.length() < 6) {
-            throw new IllegalArgumentException("Password must be at least 6 characters long.");
-        }
+        passwordPolicy.validateRegistrationPassword(rawPassword);
         if (!phoneValidatorService.isValid(phone)) {
             throw new IllegalArgumentException("Invalid international phone number! Please include country code (e.g. +1, +44, +880, +971).");
         }
@@ -140,9 +148,7 @@ public class UserService implements UserDetailsService {
     }
 
     public User changePassword(String username, String currentPassword, String newPassword) {
-        if (newPassword == null || newPassword.length() < 8) {
-            throw new IllegalArgumentException("New password must be at least 8 characters long.");
-        }
+        passwordPolicy.validateRotationPassword(newPassword);
         User user = findByUsernameOrEmail(username)
                 .orElseThrow(() -> new IllegalArgumentException("User account not found."));
 

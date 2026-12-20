@@ -152,6 +152,11 @@
                 <groupId>io.github.chains-project</groupId>
                 <artifactId>maven-lockfile</artifactId>
                 <version>${maven-lockfile.version}</version>
+                <configuration>
+                    <reduced>true</reduced>
+                    <includeMavenPlugins>false</includeMavenPlugins>
+                    <lockfileVersion>2</lockfileVersion>
+                </configuration>
                 <executions>
                     <execution>
                         <id>validate-lockfile</id>
