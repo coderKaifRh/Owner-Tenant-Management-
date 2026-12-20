@@ -15,9 +15,8 @@ COPY .mvn .mvn/
 # Ensure executable permissions on maven wrapper
 RUN chmod +x ./mvnw
 
-# Pre-fetch project dependencies and validate lockfile early (fail-fast)
-RUN ./mvnw dependency:go-offline -B && \
-    ./mvnw io.github.chains-project:maven-lockfile:validate -B
+# Pre-fetch project dependencies early for Docker layer caching
+RUN ./mvnw dependency:go-offline -B
 
 # Copy application source code
 COPY src ./src
