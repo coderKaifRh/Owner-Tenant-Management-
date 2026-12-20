@@ -2,7 +2,6 @@ package com.tak.web.config;
 
 import com.tak.web.service.AdminBootstrapService;
 import com.tak.web.service.PasswordPolicy;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -23,7 +22,6 @@ public class AdminBootstrapConfig {
     }
 
     @Bean
-    @Autowired
     public CommandLineRunner bootstrapSuperAdminRunner(PropSphereProperties properties,
                                                      AdminBootstrapService adminBootstrapService,
                                                      PasswordPolicy passwordPolicy) {
